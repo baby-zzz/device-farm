@@ -1,0 +1,5 @@
+[Unit]
+Description=Drop the page cache, so memory the VM no longer needs stops looking used
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c "sync; echo 1 > /proc/sys/vm/drop_caches"

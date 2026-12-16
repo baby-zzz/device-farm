@@ -1,0 +1,27 @@
+#!/bin/bash
+# Starts the ReDroid containers one at a time, waits until each has booted, then drops the page cache before the next. Booting
+# them all at once needs more memory than the phone gives the VM. Settings in /etc/default/redroid (guest/setup.sh).
+set -u
+REDROID_COUNT=3
+REDROID_IMAGE=redroid/redroid:16.0.0_64only-250627
+[ -r /etc/default/redroid ] && . /etc/default/redroid
+mkdir -p /dev/binderfs
+mountpoint -q /dev/binderfs || mount -t binder binder /dev/binderfs
+for n in $(seq 0 $((REDROID_COUNT - 1))); do
+  name=redroid-$n port=$((5555 + n))
+  if ! docker inspect "$name" >/dev/null 2>&1; then
+    docker run -d --name "$name" --privileged -v /dev/binderfs:/dev/binderfs -p "$port:5555" "$REDROID_IMAGE" \
+      androidboot.redroid_width=1080 androidboot.redroid_height=1920 androidboot.redroid_dpi=420 \
+      androidboot.redroid_gpu_mode=guest >/dev/null
+  else
+    docker start "$name" >/dev/null
+  fi
+  booted=0
+  for _ in $(seq 1 90); do
+    timeout 5 adb connect "127.0.0.1:$port" >/dev/null 2>&1
+    [ "$(timeout 5 adb -s "127.0.0.1:$port" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && { booted=1; break; }
+    sleep 2
+  done
+  echo "$name on port $port: booted=$booted"
+  sleep 30; sync; echo 3 > /proc/sys/vm/drop_caches
+done

@@ -1,0 +1,31 @@
+# /data/adb/redroid-vm/config: settings of phone/vm.sh (shell variables). Every line is optional; these are the defaults.
+
+# crosvm's name for the VM
+NAME=redroid-vm
+# the Terminal app's VM files (vmlinuz, initrd.img, root_part, cidata.iso)
+IMAGES=/data/data/com.android.virtualization.terminal/files/linux
+# VM memory in MiB and virtual CPUs. 3 ReDroid 16 containers take about 1.2-1.3 GB each under UI tests; leave the phone's own
+# Android at least 4 GB.
+MEM=8192
+CPUS=8
+
+# the tap between phone and VM: GATEWAY is the phone's side, VM_ADDR what guest/setup.sh --addr gave the VM (a /24)
+TAP=rvm0
+GATEWAY=10.99.0.1
+VM_ADDR=10.99.0.2
+# the phone's Wi-Fi interface (the LAN side of the forwards)
+WLAN=wlan0
+
+# SSH from the LAN: phone port SSH_LAN_PORT -> VM port SSH_VM_PORT (guest/setup.sh --ssh-port). Empty SSH_LAN_PORT: no forward.
+SSH_LAN_PORT=2222
+SSH_VM_PORT=2222
+
+# adb to the containers from the LAN: phone ports ADB_LAN_BASE.. -> the containers' 5555.. in the VM, only from ADB_ALLOW (an
+# address or subnet, e.g. 192.168.1.20 or 192.168.1.0/24). ReDroid's adb has no authentication, so empty (the default) means no
+# forward: use an SSH tunnel instead (README, step 6).
+ADB_ALLOW=
+ADB_LAN_BASE=15555
+ADB_COUNT=3
+
+# keep Wi-Fi out of power-save mode (otherwise the LAN path is slow and drops while the screen is off)
+WIFI_LOW_LATENCY=1

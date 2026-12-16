@@ -1,0 +1,10 @@
+[Unit]
+Description=ReDroid containers, started one at a time (redroid-up)
+After=docker.service network-online.target
+Requires=docker.service
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/redroid-up
+[Install]
+WantedBy=multi-user.target
