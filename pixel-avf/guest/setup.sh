@@ -58,7 +58,7 @@ fi
 # DHCP server answers on the tap.
 log "network: DHCP plus $ADDR via $GW"
 cat > /etc/systemd/network/05-redroid-vm.network <<EOF
-# pixel-avf-redroid: DHCP under the Terminal app; fixed address when phone/vm.sh runs the VM
+# pixel-avf: DHCP under the Terminal app; fixed address when phone/vm.sh runs the VM
 [Match]
 Name=en*
 [Network]
