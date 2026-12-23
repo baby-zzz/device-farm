@@ -1958,7 +1958,7 @@ UI_HTML_TEMPLATE = """<!DOCTYPE html>
           <th>Node</th>
           <th>Endpoint</th>
           <th>Status</th>
-          <th>Capacity (Allowed)</th>
+          <th>Capacity</th>
           <th>Activity</th>
           <th>Host Stats</th>
           <th>Pause</th>
@@ -2110,8 +2110,8 @@ function render(s) {
         '<td><strong>' + escapeHtml(n.label) + '</strong></td>' +
         '<td class="mono">' + escapeHtml(n.url) + '</td>' +
         '<td><span class="badge ' + (isOk ? 'badge-online' : 'badge-offline') + '"><span class="dot"></span>' + (isOk ? 'ONLINE' : 'OFFLINE') + '</span></td>' +
-        '<td>' + (n.size != null ? n.size : '-') + ' <span class="card-subtitle">(' + (n.allowed != null ? n.allowed : '-') + ' allowed)</span>'
-          + (Number.isInteger(n.running) && Number.isInteger(n.size) && n.size > 0 && n.ok !== false ? '<br><span class="card-subtitle">' + n.running + ' of ' + n.size + ' running</span>' : '') + '</td>' +
+        '<td>' + (function () { const red = Number.isInteger(n.size) && Number.isInteger(n.allowed) && n.allowed >= 0 && n.allowed < n.size; return (red ? n.allowed : (n.size != null ? n.size : '-')) + (red ? ' <span class="card-subtitle" title="Auto-tuned: the memory guard holds ' + (n.size - n.allowed) + ' back">(auto -' + (n.size - n.allowed) + ')</span>' : ''); })()
+          + (Number.isInteger(n.running) && Number.isInteger(n.size) && n.size > 0 && n.ok !== false ? '<br><span class="card-subtitle">' + (function () { const cap = (Number.isInteger(n.allowed) && n.allowed >= 0 && n.allowed < n.size) ? n.allowed : n.size; return cap > 0 && n.running <= cap ? n.running + ' of ' + cap : n.running; })() + ' running</span>' : '') + '</td>' +
         '<td>' + (n.phase === 'PAUSED' ? '<span class="badge badge-paused"><span class="dot"></span>PAUSED</span>'
           : n.phase === 'COOLDOWN' ? '<span class="badge badge-discharging"><span class="dot"></span>COOLDOWN (' + (((n.memory || {}).load || {}).release ? 'release' : 'load') + ')</span>'
           : n.phase === 'RESTING' ? '<span class="badge badge-paused"><span class="dot"></span>RESTING (phone)</span>'
@@ -2311,7 +2311,10 @@ def running_text(n):
     """"3 of 6 running": what a node runs now out of its slots ("" when its host does not say, e.g. an older worker)."""
     if not isinstance(n.get("running"), int) or not isinstance(n.get("size"), int) or n["size"] < 1 or n.get("ok") is False:
         return ""  # a host without emulators of its own (the coordinator building the APKs, running the unit tests) has no slots to count
-    return f"{n['running']} of {n['size']} running"
+    cap, _ = capacity_numbers(n)
+    if cap > 0 and n["running"] <= cap:
+        return f"{n['running']} of {cap} running"
+    return f"{n['running']} running"
 
 
 def status_badge(n):
@@ -2319,10 +2322,20 @@ def status_badge(n):
     return _badge(n)
 
 
+def capacity_numbers(n):
+    """(what the node can run now, by how much that is below its own slot count): the memory guard or a load cooldown can hold slots back."""
+    size, allowed = n.get("size"), n.get("allowed")
+    if isinstance(size, int) and isinstance(allowed, int) and 0 <= allowed < size:
+        return allowed, size - allowed
+    return size, 0
+
+
 def capacity_cell(n):
-    """A node's capacity column: its slots, how many the memory guard allows and, below them, how many run (as on the iOS dashboard)."""
+    """A node's capacity column: what it can run now, with "(auto -N)" when the memory guard holds slots back, and below it how many run."""
+    cap, reduced = capacity_numbers(n)
     count = running_text(n)
-    return (f'{html.escape(str(n.get("size", "-")))} <span class="card-subtitle">({html.escape(str(n.get("allowed", "-")))} allowed)</span>'
+    return (f'{html.escape(str(cap if cap is not None else "-"))}'
+            + (f' <span class="card-subtitle" title="Auto-tuned: the memory guard holds {reduced} back">(auto -{reduced})</span>' if reduced else "")
             + (f'<br><span class="card-subtitle">{html.escape(count)}</span>' if count else ""))
 
 

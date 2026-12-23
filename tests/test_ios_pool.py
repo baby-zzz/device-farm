@@ -2693,9 +2693,27 @@ class PhonePower(unittest.TestCase):
                                        "running": 0}])
         self.assertIn("DISCHARGING", rows)
         self.assertIn("battery 41 %", rows)
-        self.assertIn("0 of 1 running", rows)
+        self.assertIn("0 running", rows)  # nothing may run on it now: no "of 0"
+        self.assertIn("(auto -1)", rows)
+
+    def test_the_capacity_is_what_can_run_now_with_the_reduction_beside_it(self):
+        # eight slots, the memory guard holds one back: capacity 7, "(auto -1)", and the running line counts against 7
+        cell = svc.capacity_cell({"size": 8, "allowed": 7, "running": 0})
+        self.assertTrue(cell.startswith("7 <span"))
+        self.assertIn("(auto -1)", cell)
+        self.assertIn("0 of 7 running", cell)
+        self.assertNotIn("allowed", cell)
+        # nothing held back: the slot count alone
+        plain = svc.capacity_cell({"size": 4, "allowed": 4, "running": 1})
+        self.assertTrue(plain.startswith("4<br>"))
+        self.assertNotIn("auto -", plain)
+        self.assertIn("1 of 4 running", plain)
+        # the guard lowered the limit while tests ran: no "8 of 7"
+        self.assertEqual(svc.running_text({"running": 8, "size": 8, "allowed": 7}), "8 running")
+        self.assertEqual(svc.capacity_numbers({"size": 3, "allowed": 0}), (0, 3))
 
     def test_the_dashboard_shows_n_of_m_running(self):
+        self.assertEqual(svc.running_text({"running": 0, "size": 8, "allowed": 7}), "0 of 7 running")
         self.assertEqual(svc.running_text({"running": 3, "size": 6}), "3 of 6 running")
         self.assertEqual(svc.running_text({"running": 0, "size": 1}), "0 of 1 running")
         self.assertEqual(svc.running_text({"size": 6}), "")

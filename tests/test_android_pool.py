@@ -2219,11 +2219,19 @@ class PhoneTests(unittest.TestCase):
             self.assertEqual((state["nodes"][0]["running"], state["nodes"][0]["size"]), (3, 6))
             self.assertEqual((state["nodes"][1]["running"], state["nodes"][1]["busy"]), (1, True))
             page = svc.render_ui_html(state)
-            self.assertIn("3 of 6 running", page)
-            self.assertIn("1 of 1 running", page)
+            # counted against what the host's memory guard allows now, which depends on the machine running the test
+            for node, started in ((state["nodes"][0], "3 "), (state["nodes"][1], "1 ")):
+                self.assertTrue(svc.running_text(node).startswith(started), svc.running_text(node))
+                self.assertIn(svc.running_text(node), page)
             self.assertEqual(svc.running_text({"size": 3, "running": None}), "")            # an older worker does not say
             self.assertEqual(svc.running_text({"size": 3, "running": 2, "ok": False}), "")
             self.assertEqual(svc.running_text({"size": 0, "running": 0, "busy": True}), "")  # no "0 of 0 running"
+            # the capacity is what can run now; a held-back slot shows as "(auto -N)" and the running line counts against what can run
+            self.assertEqual(svc.running_text({"size": 4, "allowed": 2, "running": 0}), "0 of 2 running")
+            self.assertEqual(svc.running_text({"size": 4, "allowed": 2, "running": 3}), "3 running")
+            cell = svc.capacity_cell({"size": 4, "allowed": 2, "running": 0})
+            self.assertTrue(cell.startswith("2 <span") and "(auto -2)" in cell and "allowed" not in cell)
+            self.assertNotIn("auto -", svc.capacity_cell({"size": 3, "allowed": 3, "running": 0}))
             with open(ep.running_file(), "w", encoding="utf-8") as f:
                 json.dump({"slots": {}}, f)                                  # the run builds the APKs or boots: no test this second
             self.assertEqual(svc.build_ui_state()["nodes"][0]["running"], 1)

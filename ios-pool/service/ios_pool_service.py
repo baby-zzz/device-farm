@@ -2566,10 +2566,30 @@ def status_badge(n):
 
 
 def running_text(n):
-    """"N of M running" for a node that reports it ("" otherwise)."""
+    """"N of M running" for a node that reports it, M being what it can run now ("" otherwise); "N running" when M is 0 or N is above it."""
     if n.get("running") is None:
         return ""
-    return f"{n['running']} of {n.get('size', '-')} running"
+    cap, _ = capacity_numbers(n)
+    if isinstance(cap, int) and cap > 0 and isinstance(n["running"], int) and n["running"] <= cap:
+        return f"{n['running']} of {cap} running"
+    return f"{n['running']} running"
+
+
+def capacity_numbers(n):
+    """(what the node can run now, by how much that is below its own slot count): the memory guard or a load cooldown can hold slots back."""
+    size, allowed = n.get("size"), n.get("allowed")
+    if isinstance(size, int) and isinstance(allowed, int) and 0 <= allowed < size:
+        return allowed, size - allowed
+    return size, 0
+
+
+def capacity_cell(n):
+    """A node's capacity column: what it can run now, with "(auto -N)" when the memory guard holds slots back, and below it how many run."""
+    cap, reduced = capacity_numbers(n)
+    count = running_text(n)
+    return (f'{html.escape(str(cap if cap is not None else "-"))}'
+            + (f' <span class="card-subtitle" title="Auto-tuned: the memory guard holds {reduced} back">(auto -{reduced})</span>' if reduced else "")
+            + (f'<br><span class="card-subtitle">{html.escape(count)}</span>' if count else ""))
 
 
 def build_ui_state():
@@ -3064,7 +3084,7 @@ UI_HTML_TEMPLATE = """<!DOCTYPE html>
           <th>Node</th>
           <th>Endpoint</th>
           <th>Status</th>
-          <th>Capacity (Allowed)</th>
+          <th>Capacity</th>
           <th>Activity</th>
           <th>Host Stats</th>
           <th>Pause</th>
@@ -3217,8 +3237,8 @@ function render(s) {
         '<td><strong>' + escapeHtml(n.label) + '</strong></td>' +
         '<td class="mono">' + escapeHtml(n.url) + '</td>' +
         '<td><span class="badge ' + (isOk ? 'badge-online' : 'badge-offline') + '"><span class="dot"></span>' + (isOk ? 'ONLINE' : 'OFFLINE') + '</span></td>' +
-        '<td>' + (n.size != null ? n.size : '-') + ' <span class="card-subtitle">(' + (n.allowed != null ? n.allowed : '-') + ' allowed)</span>' +
-          (n.running != null ? '<br><span class="card-subtitle">' + n.running + ' of ' + (n.size != null ? n.size : '-') + ' running</span>' : '') + '</td>' +
+        '<td>' + (function () { const red = Number.isInteger(n.size) && Number.isInteger(n.allowed) && n.allowed >= 0 && n.allowed < n.size; return (red ? n.allowed : (n.size != null ? n.size : '-')) + (red ? ' <span class="card-subtitle" title="Auto-tuned: the memory guard holds ' + (n.size - n.allowed) + ' back">(auto -' + (n.size - n.allowed) + ')</span>' : ''); })() +
+          (n.running != null ? '<br><span class="card-subtitle">' + (function () { const cap = (Number.isInteger(n.size) && Number.isInteger(n.allowed) && n.allowed >= 0 && n.allowed < n.size) ? n.allowed : n.size; return Number.isInteger(cap) && cap > 0 && n.running <= cap ? n.running + ' of ' + cap : n.running; })() + ' running</span>' : '') + '</td>' +
         '<td>' + (n.phase === 'PAUSED' ? '<span class="badge badge-paused"><span class="dot"></span>PAUSED</span>'
           : n.phase === 'COOLDOWN' ? '<span class="badge badge-discharging"><span class="dot"></span>COOLDOWN (' + (((n.memory || {}).load || {}).release ? 'release' : 'load') + ')</span>'
           : n.phase === 'CHARGING' ? '<span class="badge badge-charging"><span class="dot"></span>CHARGING</span>'
@@ -3374,8 +3394,7 @@ def render_nodes_rows(nodes, auth=None):
             f'<tr><td><strong>{html.escape(n.get("label", ""))}</strong></td>'
             f'<td class="mono">{html.escape(n.get("url", ""))}</td>'
             f'<td><span class="badge {"badge-online" if is_ok else "badge-offline"}"><span class="dot"></span>{"ONLINE" if is_ok else "OFFLINE"}</span></td>'
-            f'<td>{n.get("size", "-")} <span class="card-subtitle">({n.get("allowed", "-")} allowed)</span>'
-            + (f'<br><span class="card-subtitle">{running_text(n)}</span>' if running_text(n) else "") + '</td>'
+            f'<td>{capacity_cell(n)}</td>'
             f'<td>{status_badge(n)}</td>'
             f'<td class="card-subtitle">{html.escape(mem_info)}</td>'
             f'<td>{pause_button(n, auth)}</td></tr>'
