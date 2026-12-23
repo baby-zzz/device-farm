@@ -10,7 +10,7 @@ and a rooted Pixel.
 | `ios-pool/` | One queue of iOS UI tests over warm Simulator pools on several Macs, plus a real iPhone. | coming |
 | `shared/` | Code both pools use, such as the memory guard. | coming |
 
-This is the companion to our article about our test device farm (link to follow). Reusing devices is a core philosophy for
+This is the companion to [our article about our test device farm](https://babyzzz.app/blog/device-farm). Reusing devices is a core philosophy for
 us: before we buy hardware, we give what we already own another job.
 
 ## License
