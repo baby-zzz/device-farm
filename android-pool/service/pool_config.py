@@ -63,7 +63,7 @@ DEFAULTS = {
     "host_label": "",  # "" = this host's short name
     "metrics_file": "",
     "metrics_prefix": "df_android_pool",  # the textfile metrics' name prefix
-    "dashboard_title": "Android Device Pool",
+    "dashboard_title": "Pool | Android",
     "favicon": "",  # a path to the dashboard's icon (.ico .png .svg .jpg .jpeg .gif, at most 1 MB, not group- or world-writable); "" = none (CONFIG.md "favicon")
     # --- dashboard sign-in (README "Signing in"; df_oidc.py): "" = off, no buttons and no sign-in link ---------------------------
     "oidc_issuer": "",  # the provider's issuer URL, e.g. https://id.example.com/realms/farm

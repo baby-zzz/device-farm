@@ -2748,7 +2748,7 @@ class Configuration(unittest.TestCase):
         for key in svc.REQUIRED_PROJECT_KEYS:
             self.assertEqual(c[key], "", key)
         self.assertEqual((c["device_app_profile"], c["device_tests_profile"], c["device_team"], c["device_build_settings"], c["device_udid"]), ("", "", "", [], ""))
-        self.assertEqual((c["dashboard_title"], c["metric_prefix"], c["simulator_prefix"], c["host_labels"]), ("iOS Device Pool", "df_ios_pool", "DF Pool", {}))
+        self.assertEqual((c["dashboard_title"], c["metric_prefix"], c["simulator_prefix"], c["host_labels"]), ("Pool | iOS", "df_ios_pool", "DF Pool", {}))
         self.assertEqual(c["cert"], os.path.join(svc.HOME, "tls", "cert.pem"))
         # a checkout: the folders beside ios-pool/service/ (an installed copy has them next to the code, root-owned: the next test)
         pool = os.path.dirname(SERVICE)

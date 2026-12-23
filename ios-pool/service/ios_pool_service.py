@@ -218,7 +218,7 @@ DEFAULTS = {
     "durations_seed": "",                # JSON of per-class durations that seeds the plan: "" = <code dir>/durations-seed.json when it exists (installed root-owned), else test counts; DF_IOS_DURATIONS_SEED
     "simulator_prefix": "DF Pool",       # the pool Simulators are named "<prefix> <n>" (passed to the scripts as DF_IOS_SIM_PREFIX)
     "favicon": "",  # a path to the dashboard's icon (.ico .png .svg .jpg .jpeg .gif, at most 1 MB, not group- or world-writable); "" = none (CONFIG.md "favicon")
-    "dashboard_title": "iOS Device Pool",  # title of the dashboard page and the issuer name of the local sign-in
+    "dashboard_title": "Pool | iOS",  # title of the dashboard page and the issuer name of the local sign-in
     "metric_prefix": "df_ios_pool",      # the textfile metrics' name prefix
     # the dashboard's names for the Macs of the coordinator's worker URLs {"<host>": "<label>"}; a host without one shows its own name
     "host_labels": {},

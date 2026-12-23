@@ -53,7 +53,7 @@ From lowest to highest precedence: the defaults, then the JSON file, then the en
 | `host_label` | string | `""` | `""` = this host's short name. |
 | `metrics_file` | string | `""` | node_exporter textfile for the phones' metrics; `""` = none |
 | `metrics_prefix` | string | `df_android_pool` | the textfile metrics' name prefix. |
-| `dashboard_title` | string | `Android Device Pool` | title of the dashboard page and the issuer name of the local sign-in |
+| `dashboard_title` | string | `Pool | Android` | title of the dashboard page and the issuer name of the local sign-in |
 | `favicon` | string | `""` | path to the dashboard's icon, none by default (this repository ships none). A regular file of at most 1 MB that the service can read and that is not writable by group or others, ending in `.ico`, `.png`, `.svg`, `.jpg`, `.jpeg` or `.gif`; anything else stops the service at start-up with a message naming `favicon`. It is read once at start-up (a changed file needs a restart), served as `GET /favicon.ico` without a key (like `/ui`), and linked from every page of the dashboard and of the sign-in. `install-*.sh --favicon <file>` installs it root-owned and sets this key |
 
 ### Dashboard sign-in
