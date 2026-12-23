@@ -1,0 +1,3 @@
+#!/bin/bash
+# Example build hook (ios-pool/scripts/README.md "Hooks"): one environment variable for the build.
+echo "ENV EXAMPLE_NO_UPLOAD=1"

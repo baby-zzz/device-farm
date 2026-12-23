@@ -1,0 +1,6 @@
+#!/bin/bash
+# Example pre-run hook: the one-time set-up of a Simulator (setup-run, same directory). A Simulator that does not pass it is tried again on
+# the next run and is NOT taken out of the pool, so a failure of the set-up is no failure of this hook. IOS_POOL_SETUP_HOOK=0 skips it.
+[ "${IOS_POOL_SETUP_HOOK:-1}" = 1 ] || exit 0
+"$(dirname "$0")/setup-run" "$@" || true
+exit 0

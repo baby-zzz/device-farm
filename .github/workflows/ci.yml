@@ -1,0 +1,29 @@
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      # Major tags, not commit SHAs: the SHAs could not be verified offline. Pin them by SHA when you fork.
+      - uses: actions/checkout@v4
+      - name: Name gate
+        run: scripts/check-internal-names.sh
+      - name: Python tests
+        run: python3 -m unittest discover -s tests
+      - name: Shell tests
+        run: |
+          for t in tests/test_*.sh; do
+            echo "== $t"
+            bash "$t"
+          done
+      - name: shellcheck
+        run: |
+          if command -v shellcheck >/dev/null; then
+            git ls-files '*.sh' | xargs shellcheck -S warning
+          else
+            echo "shellcheck not available on this runner, skipped"
+          fi

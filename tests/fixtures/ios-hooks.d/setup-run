@@ -1,0 +1,36 @@
+#!/bin/bash
+# Example one-time set-up of one Simulator, run by the pre-run hook beside it: the unit target's SetupTests with a short limit, the app stopped
+# after a hang, again up to IOS_POOL_SETUP_TRIES times; only a pass leaves the marker pool-setup-<udid> in DF_STATE_DIR.
+#
+# HOOK CONTRACT (pool-test.sh runs `$DF_HOOKS_DIR/pre-run` once per Simulator in parallel):
+#   argv 1        the Simulator's UDID
+#   environment   DF_UDID (same), DF_XCTESTRUN, DF_RESULTS_DIR, DF_STAMP, DF_STATE_DIR (persists between runs: markers go here), DF_SCRATCH_DIR
+#                 (throwaway), DF_IOS_UNIT_TARGET, DF_IOS_UI_TARGET, DF_IOS_APP_ID
+#   exit status   0 = ready (also when there is nothing to do); non-zero = the Simulator leaves the pool for this run (a timeout counts as failed)
+set -uo pipefail
+udid=${1:-${DF_UDID:?no Simulator}}
+state=${DF_STATE_DIR:?}; results=${DF_RESULTS_DIR:?}; scratch=${DF_SCRATCH_DIR:-$(mktemp -d)}
+unit_target=${DF_IOS_UNIT_TARGET:?DF_IOS_UNIT_TARGET is not set}; app_id=${DF_IOS_APP_ID:?DF_IOS_APP_ID is not set}
+[ -e "$state/pool-setup-$udid" ] && exit 0
+tries=${IOS_POOL_SETUP_TRIES:-3}
+with_timeout() {
+  local limit=$1; shift
+  "$@" & local pid=$!
+  ( sleep "$limit"; pkill -TERM -P "$pid" 2>/dev/null; kill -TERM "$pid" 2>/dev/null; sleep 5; pkill -KILL -P "$pid" 2>/dev/null; kill -KILL "$pid" 2>/dev/null ) >/dev/null 2>&1 &
+  local watch=$!
+  wait "$pid"; local rc=$?
+  kill "$watch" 2>/dev/null; wait "$watch" 2>/dev/null
+  [ "$rc" -ge 128 ] && return 124
+  return $rc
+}
+for try in $(seq 1 "$tries"); do
+  if with_timeout "${IOS_POOL_SETUP_TIMEOUT:-60}" xcodebuild test-without-building -xctestrun "$DF_XCTESTRUN" \
+      -destination "platform=iOS Simulator,id=$udid" -resultBundlePath "$scratch/setup-$udid-$try.xcresult" \
+      -parallel-testing-enabled NO -collect-test-diagnostics never -only-testing "$unit_target/SetupTests" \
+      >"$results/pool-setup-${DF_STAMP:-run}-$udid.log" 2>&1; then
+    touch "$state/pool-setup-$udid"; echo "pool: set-up done on $udid (try $try)"; exit 0
+  fi
+  xcrun simctl terminate "$udid" "$app_id" >/dev/null 2>&1
+done
+echo "pool: set-up did not pass on $udid after $tries tries (tried again next run)"
+exit 1

@@ -1,0 +1,15 @@
+# path:pattern. A hit in <path> is ignored when its line also matches the extended regular expression <pattern>.
+# Keep this file short. Every entry needs a reason as a comment above it.
+
+# pixel-avf: the default addresses of the phone's private tap network (10.99.0.0/24, invented for the guide) and the
+# example client address 192.168.1.x.
+pixel-avf/README.md:10\.99\.0\.
+pixel-avf/README.md:192\.168\.1\.
+pixel-avf/guest/setup.sh:10\.99\.0\.
+pixel-avf/phone/config.example:10\.99\.0\.
+pixel-avf/phone/config.example:192\.168\.1\.
+pixel-avf/phone/ctl.sh:10\.99\.0\.
+pixel-avf/phone/vm.sh:10\.99\.0\.
+
+# android-pool installer: the SHA-1 of Google's public command-line tools download, a checksum and not a device id.
+android-pool/install-macos.sh:^TOOLS_SHA1=

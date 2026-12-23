@@ -169,6 +169,25 @@ A phone reboot needs nothing from you: Magisk starts the VM, and the containers 
 See [docs/updates.md](docs/updates.md). In short: Magisk, **Uninstall, Restore Images**; install the update **without
 rebooting**; Magisk, **Install, Install to Inactive Slot (After OTA)**; reboot.
 
+## Optional: a watchdog for the pool worker
+
+If the phone runs a [device-farm Android pool](../android-pool/README.md) worker in its VM, `host/avf-watchdog.sh` keeps it healthy.
+Run it every 60 seconds on the machine that reaches the phone over adb (for example the pool's coordinator), as the pool's service
+account and through the pool's own adb server. It does two things:
+
+- It keeps adb connected to the phone's fixed TCP address, so the phone's own Android stays a slot of the pool.
+- When the worker's health URL has not answered `"ok": true` for 3 checks in a row, it restarts the VM service on the phone
+  (`ctl.sh stop`, then `ctl.sh start`, as root over adb). It never reboots the phone.
+
+It needs a phone with a fixed address and adb on a fixed TCP port (`setprop persist.adb.tcp.port 5555` as root), and a route from
+that machine to the worker's port in the VM. The `vm.sh` in this folder forwards only SSH and the containers' adb. Add your own
+forward for the worker, or use an SSH tunnel, and point `DF_AVF_HEALTH` at it.
+
+Every setting is an environment variable with no built-in default for addresses and paths: `DF_AVF_ADDR`, `DF_AVF_HEALTH`,
+`DF_AVF_ADB` and `DF_AVF_STATE` are required (the script header lists the optional ones). On macOS,
+`host/org.device-farm.avf-watchdog.plist.example` runs it as a LaunchDaemon. Copy it, replace the example addresses and follow
+the install commands in its comment.
+
 ## What we measured
 
 On a Pixel 10 Pro (Tensor G5, 16 GB), VM 8 vCPUs, three ReDroid 16 containers:

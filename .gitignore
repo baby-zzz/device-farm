@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+*.local.json
+*.local.conf
+*.key
+*.pem
+*.p8
+*.p12
+keys.json
+known_hosts
+.DS_Store

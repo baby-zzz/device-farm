@@ -1,0 +1,50 @@
+{
+  "repo": "ssh://git@git.example.com:2222/your-org/your-app.git",
+  "branch": "main",
+  "ssh_key": "/var/lib/device-farm/.ssh/id_ed25519",
+  "listen": "0.0.0.0:8444",
+  "host_label": "mac-1",
+  "dashboard_title": "Example Android Pool",
+  "favicon": "",
+  "metrics_prefix": "example_android_pool",
+
+  "project_dir": "android",
+  "e2e_paths": ["android", "contracts"],
+  "key_scheme": "example-android-e2e-v1",
+  "test_sources": "android/app/src/androidTest/",
+  "build_tasks": ["assembleDebug", "assembleDebugAndroidTest"],
+  "apk": "app/build/outputs/apk/debug/app-debug.apk",
+  "test_apk": "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+  "app_id": "com.example.app",
+  "unit_tasks": ["testDebugUnitTest"],
+  "unit_results": "build/test-results/testDebugUnitTest",
+
+  "resource_prefix": "examplepool",
+  "redroid_prefix": "examplepool-redroid",
+  "pool_size": 3,
+  "driver": "emulator",
+  "attempts": 2,
+  "idle_stop": 900,
+
+  "usb_devices": [],
+  "phone_battery_low": 50.0,
+  "phone_battery_resume": 80.0,
+  "phone_hot_c": 42.0,
+  "phone_cool_c": 37.0,
+
+  "dispatch_hosts": "worker-1=https://192.0.2.11:8444 worker-2=https://192.0.2.12:8444",
+  "power_links": {},
+
+  "oidc_issuer": "https://id.example.com/realms/farm",
+  "oidc_client_id": "device-farm-dashboard",
+  "oidc_admin_claim": "groups",
+  "oidc_admin_value": "pool-admins",
+  "public_url": "https://pool.example.com",
+  "allowed_origins": ["https://192.0.2.10:8444"],
+  "trusted_proxies": ["192.0.2.5"],
+  "local_admin": false,
+
+  "plugins": [],
+  "plugin_dir": "",
+  "plugin_config": {}
+}

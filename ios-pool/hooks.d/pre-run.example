@@ -1,0 +1,9 @@
+#!/bin/bash
+# Example pre-run hook (copy to <hooks dir>/pre-run, mode 0755): runs once per Simulator before the tests, with the Simulator's UDID as $1.
+# Exit non-zero only when the Simulator must not take tests this run; a warm-up that may fail should end with `exit 0`.
+udid=${1:?udid}
+marker="$DF_STATE_DIR/warm-$udid"
+[ -e "$marker" ] && exit 0
+xcrun simctl privacy "$udid" grant photos "$DF_IOS_APP_ID" >/dev/null 2>&1 || true
+touch "$marker"
+exit 0

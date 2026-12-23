@@ -1,0 +1,14 @@
+{
+  "e2e_paths": ["android", "contracts", "server/config/origins.js", "ops/alert-rules.yaml"],
+  "key_scheme": "android-e2e-content-v2",
+  "app_id": "com.example.app",
+  "unit_tasks": ["testDebugUnitTest", "koverXmlReportDebug"],
+  "unit_coverage_xml": "app/build/reports/kover/reportDebug.xml",
+  "unit_properties": ["-PtestForks={unit_forks}", "-PtestHeap={unit_heap}", "-ProbolectricRepo={state}/m2"],
+  "resource_prefix": "dfpool",
+  "redroid_prefix": "dfpool-redroid",
+  "metrics_prefix": "df_android_pool",
+  "dashboard_title": "Example Android Emulator Pool",
+  "plugins": ["example"],
+  "plugin_dir": "PLUGIN_DIR"
+}

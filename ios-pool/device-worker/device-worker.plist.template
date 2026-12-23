@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The iOS pool's device worker: a per-user LaunchAgent of the device account, in its GUI (Aqua) session, because CoreDevice
+     (the phone) is per GUI session and a LaunchDaemon cannot see it. Filled in by install-device-worker.sh;
+     the @...@ values are its options. It listens on --listen: loopback, or the LAN address when the coordinator is another Mac. -->
+<plist version="1.0">
+<dict>
+	<key>Label</key><string>@LABEL@</string>
+	<key>ProgramArguments</key><array><string>@PYTHON@</string><string>@CODE@/ios_pool_service.py</string></array>
+	<key>EnvironmentVariables</key><dict>
+		<key>HOME</key><string>@HOME@</string>
+		<key>PATH</key><string>/usr/bin:/bin:/usr/sbin:/sbin:/usr/local/bin:/opt/homebrew/bin</string>
+		<key>DF_IOS_DEVICE</key><string>1</string>
+		<key>DF_IOS_HOME</key><string>@STATE@</string>
+		<key>DF_IOS_LISTEN</key><string>@LISTEN@:@PORT@</string>
+		<key>DF_IOS_DEVICE_UDID</key><string>@UDID@</string>
+		<key>DF_IOS_METRICS_FILE</key><string>@METRICS@</string>
+		<key>DF_IOS_DEVICE_SCRIPT</key><string>@CODE@/device-test.sh</string>
+		<key>DF_MEM_GUARD</key><string>0</string>
+	</dict>
+	<key>WorkingDirectory</key><string>@STATE@</string>
+	<key>LimitLoadToSessionType</key><string>Aqua</string>
+	<key>ProcessType</key><string>Interactive</string>
+	<key>RunAtLoad</key><true/>
+	<key>KeepAlive</key><true/>
+	<key>ThrottleInterval</key><integer>30</integer>
+	<key>StandardOutPath</key><string>@STATE@/service.log</string>
+	<key>StandardErrorPath</key><string>@STATE@/service.log</string>
+</dict>
+</plist>

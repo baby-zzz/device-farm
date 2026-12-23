@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Runs host/avf-watchdog.sh every 60 seconds as the pool's service account (pixel-avf/README.md, "Optional: a watchdog").
+     Replace every value that says example or 192.0.2.x, then:
+       sudo install -m 755 avf-watchdog.sh /opt/device-farm-android-pool/avf-watchdog.sh
+       sudo install -m 644 org.device-farm.avf-watchdog.plist.example /Library/LaunchDaemons/org.device-farm.avf-watchdog.plist
+       sudo launchctl bootstrap system /Library/LaunchDaemons/org.device-farm.avf-watchdog.plist -->
+<plist version="1.0">
+<dict>
+	<key>Label</key><string>org.device-farm.avf-watchdog</string>
+	<key>ProgramArguments</key><array><string>/opt/device-farm-android-pool/avf-watchdog.sh</string></array>
+	<key>UserName</key><string>_dfpool</string>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>HOME</key><string>/var/lib/device-farm</string>
+		<key>DF_AVF_ADDR</key><string>192.0.2.20:5555</string>
+		<key>DF_AVF_HEALTH</key><string>https://192.0.2.20:18444/v1/health</string>
+		<key>DF_AVF_ADB</key><string>/opt/device-farm-android-pool/sdk/platform-tools/adb</string>
+		<key>DF_AVF_STATE</key><string>/var/lib/device-farm/android-pool/avf-watchdog.missing</string>
+	</dict>
+	<key>StartInterval</key><integer>60</integer>
+	<key>RunAtLoad</key><true/>
+	<key>StandardOutPath</key><string>/var/lib/device-farm/android-pool/avf-watchdog.log</string>
+	<key>StandardErrorPath</key><string>/var/lib/device-farm/android-pool/avf-watchdog.log</string>
+</dict>
+</plist>

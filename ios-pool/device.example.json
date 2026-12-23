@@ -1,0 +1,21 @@
+{
+  "device_udid": "REPLACE-WITH-THE-PHONES-UDID",
+  "device_app_profile": "Example Pool Device - app",
+  "device_tests_profile": "Example Pool Device - tests",
+  "device_team": "ABCDE12345",
+  "device_build_settings": [
+    "EXAMPLE_DEVICE_CODE_SIGN_STYLE=Manual",
+    "EXAMPLE_DEVICE_APP_PROFILE={app_profile}",
+    "EXAMPLE_DEVICE_TESTS_PROFILE={tests_profile}"
+  ],
+  "device_lock_check": true,
+  "device_probe_timeout": 20,
+  "phone_battery_low": 50.0,
+  "phone_battery_resume": 80.0,
+  "phone_hot_c": 42.0,
+  "phone_cool_c": 37.0,
+  "phone_charge_below": 90.0,
+  "phone_hold_min": 75.0,
+  "phone_failed_after": 600.0,
+  "phone_every": 30.0
+}
