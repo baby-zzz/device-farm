@@ -49,6 +49,7 @@ echo b >app/shots/s.png; g commit -qam shots
 echo b >docs/d.txt; g commit -qam docs; [ "$(c key HEAD)" = "$(c key HEAD~1)" ] && ok "a path outside DF_PATHS keeps the key" || bad "outside key"
 echo b >shared/c.txt; g commit -qam shared; [ "$(c key HEAD)" != "$(c key HEAD~1)" ] && ok "a plain DF_PATHS entry changes the key" || bad "plain key"
 [ "$(DF_KEY_TAG=other c key HEAD)" != "$(c key HEAD)" ] && ok "DF_KEY_TAG changes the key" || bad "tag"
+# shellcheck disable=SC1007  # an empty DF_EXPAND on purpose
 [ "$(DF_EXPAND= c key HEAD)" != "$(c key HEAD)" ] && ok "an empty DF_EXPAND hashes the paths whole" || bad "empty expand"
 
 reset; [ "$(c lookup HEAD)" = "passed|0123456789ab" ] && ok "lookup reads state and id" || bad "lookup"

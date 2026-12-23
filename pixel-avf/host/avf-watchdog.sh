@@ -27,10 +27,10 @@ LIMIT=${DF_AVF_CALL_LIMIT:-20}
 b() { perl -e 'alarm shift; exec @ARGV or exit 127' "$LIMIT" "$ADB" -P "$PORT" "$@"; }
 log() { echo "$(date '+%F %T') avf-watchdog: $*"; }
 
-if ! b devices | grep -q "^$ADDR[[:space:]]*device"; then
+if ! b devices | grep -q "^${ADDR}[[:space:]]*device"; then
   b disconnect "$ADDR" >/dev/null 2>&1   # an "offline" entry blocks a new connection
   b connect "$ADDR" >/dev/null 2>&1
-  b devices | grep -q "^$ADDR[[:space:]]*device" || log "phone $ADDR not available over adb"
+  b devices | grep -q "^${ADDR}[[:space:]]*device" || log "phone $ADDR not available over adb"
 fi
 
 if curl -sk --max-time 8 "$HEALTH" 2>/dev/null | grep -q '"ok": true'; then

@@ -53,7 +53,7 @@
 #   DF_JSON_TOOLS          JSON readers to try, in order (default "jq node python3")
 # Works with macOS's bash 3.2; needs git, curl, tar, and jq, node or python3.
 set -uo pipefail
-cd "$(git rev-parse --show-toplevel)"
+cd "$(git rev-parse --show-toplevel)" || exit 4
 
 if [ -n "${DF_CLIENT_CONFIG:-}" ]; then
   [ -r "$DF_CLIENT_CONFIG" ] || { echo "df-android-client: cannot read DF_CLIENT_CONFIG ($DF_CLIENT_CONFIG)" >&2; exit 4; }
@@ -149,7 +149,7 @@ crash_excerpts() { # logcat-dir: on stderr, why each failed attempt's app or tes
       if [ -n "$app_pattern" ]; then
         grep -qE "Fatal signal .*$app_pattern" "$f" && grep -E "Fatal signal .*$app_pattern| F DEBUG +: " "$f" | head -n 60
         grep -E -A 12 "ANR in [^ ]*$app_pattern" "$f" | head -n 30
-        grep -E "[^ ]*$app_pattern[^ ]* \(pid [0-9]+\) has died|lmkd.*$app_pattern|Killing [0-9]+:[^ ]*$app_pattern|ForegroundService.*$app_pattern" "$f" | head -n 20
+        grep -E "[^ ]*${app_pattern}[^ ]* \(pid [0-9]+\) has died|lmkd.*${app_pattern}|Killing [0-9]+:[^ ]*${app_pattern}|ForegroundService.*${app_pattern}" "$f" | head -n 20
       fi)
     [ -n "$lines" ] || continue
     echo "$label: why the process died in $(basename "$f"):" >&2

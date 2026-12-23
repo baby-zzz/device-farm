@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Sourced by the project's own test script: one UI test phase at a time per Mac. The UI phase clones the Simulator many times (2-3 GB of RAM each)
 # and a Mac is often shared (CI builds, a developer's local runs), so overlapping phases would
 # overload it; the worker count is sized from the free RAM at the moment the phase starts, which is only true when nobody

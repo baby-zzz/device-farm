@@ -98,6 +98,7 @@ i=0; while read -r n; do
 done <<<"$counts"
 
 if [ "${IOS_POOL_UNIT:-0}" = 1 ]; then
+  # shellcheck disable=SC2046  # the class names have no spaces: split on purpose
   if [ $# -eq 0 ]; then set -- $(for f in "$DF_IOS_UI_TARGET"/*UITests.swift; do basename "$f" .swift; done); fi
   set -- "$@" "$DF_IOS_UNIT_TARGET"
 fi

@@ -35,7 +35,7 @@
 #   DF_JSON_TOOLS     JSON readers to try, in order (default "jq node python3")
 # Works with macOS's bash 3.2; needs git, curl, tar, and jq, node or python3.
 set -uo pipefail
-cd "$(git rev-parse --show-toplevel)"
+cd "$(git rev-parse --show-toplevel)" || exit 4
 
 if [ -n "${DF_CLIENT_CONFIG:-}" ]; then
   [ -r "$DF_CLIENT_CONFIG" ] || { echo "df-ios-client: cannot read DF_CLIENT_CONFIG ($DF_CLIENT_CONFIG)" >&2; exit 4; }

@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Sourced by the project's own test script: Xcode's compilation cache (COMPILATION_CACHE_ENABLE_CACHING, Swift and C-family, keyed by content, so it
 # survives a wiped or new DerivedData and is shared by branches) in a directory of its own with a size cap. ccache cannot do
 # this: it does not know Swift. A CI build and a developer's local runs can both get it through that script.
